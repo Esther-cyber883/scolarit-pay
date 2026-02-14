@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScolaritéPay - Paiement en ligne</title>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a5f3f;
+            --primary-light: #2d8659;
+            --secondary: #d4a574;
+            --accent: #f4b03e;
+            --dark: #1a1a1a;
+            --light: #fafafa;
+            --border: #e0e0e0;
+            --success: #2d8659;
+            --warning: #f4b03e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #fafafa 0%, #f0f4f1 100%);
+            color: var(--dark);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Instrument Serif', serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo::before {
+            content: "🎓";
+            font-size: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 2rem;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-section {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-section::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            opacity: 0.05;
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .welcome-section h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section p {
+            font-size: 1.1rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .action-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .action-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            border-color: var(--primary);
+        }
+
+        .action-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .action-card h3 {
+            font-size: 1.4rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .action-card p {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        .form-section h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.9rem 1.2rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 95, 63, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .payment-summary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 2rem;
+            border-radius: 16px;
+            margin: 2rem 0;
+        }
+
+        .payment-summary h3 {
+            font-size: 1.3rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-top: 0.5rem;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .payment-method {
+            padding: 1.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .payment-method:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .payment-method.selected {
+            border-color: var(--primary);
+            background: rgba(26, 95, 63, 0.05);
+        }
+
+        .payment-method img {
+            height: 40px;
+            margin-bottom: 0.5rem;
+        }
+
+        .payment-method-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--dark);
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: 0 4px 15px rgba(26, 95, 63, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 95, 63, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .back-btn {
+            margin-bottom: 2rem;
+            background: transparent;
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            font-size: 0.95rem;
+        }
+
+        .back-btn:hover {
+            background: rgba(26, 95, 63, 0.05);
+        }
+
+        .receipt {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 3rem;
+            padding-bottom: 2rem;
+            border-bottom: 3px dashed var(--border);
+        }
+
+        .receipt-logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .receipt h2 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .receipt-number {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .receipt-info {
+            margin: 2rem 0;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .info-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .info-value {
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .success-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(45, 134, 89, 0.1);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-top: 1rem;
+        }
+
+        .receipt-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 0 1rem;
+                margin: 2rem auto;
+            }
+
+            .welcome-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .welcome-section h1 {
+                font-size: 2rem;
+            }
+
+            .form-section {
+                padding: 2rem 1.5rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .receipt-actions {
+                flex-direction: column;
+            }
+
+            .action-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-warning {
+            background: rgba(244, 176, 62, 0.1);
+            color: #b8860b;
+            border-left: 4px solid var(--warning);
+        }
+
+        .price-badge {
+            display: inline-block;
+            background: rgba(26, 95, 63, 0.1);
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">ScolaritéPay</div>
+            <div class="user-info">
+                <div>
+                    <div style="font-weight: 600;">Étudiant(e)</div>
+                    <div style="font-size: 0.85rem; color: #666;">Bienvenue</div>
+                </div>
+                <div class="user-avatar">E</div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Page d'accueil -->
+        <div id="home" class="page active">
+            <div class="welcome-section">
+                <h1>Bienvenue sur ScolaritéPay</h1>
+                <p>Payez votre scolarité en ligne facilement, où que vous soyez. Fini les déplacements à la banque ! Recevez votre bordereau immédiatement après le paiement.</p>
+            </div>
+
+            <div class="action-cards">
+                <div class="action-card" onclick="showPage('inscription')">
+                    <span class="card-icon">📝</span>
+                    <h3>Nouvelle Inscription</h3>
+                    <p>Payez vos frais d'inscription pour la nouvelle année académique</p>
+                </div>
+
+                <div class="action-card" onclick="showPage('tranche')">
+                    <span class="card-icon">💳</span>
+                    <h3>Payer une Tranche</h3>
+                    <p>Effectuez le paiement de votre 1ère, 2ème ou 3ème tranche de scolarité</p>
+                </div>
+
+                <div class="action-card" onclick="showPage('historique')">
+                    <span class="card-icon">📊</span>
+                    <h3>Historique des Paiements</h3>
+                    <p>Consultez tous vos paiements et téléchargez vos bordereaux</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Inscription -->
+        <div id="inscription" class="page">
+            <button class="btn back-btn" onclick="showPage('home')">← Retour</button>
+            
+            <div class="form-section">
+                <h2>📝 Frais d'Inscription</h2>
+
+                <div class="alert alert-warning">
+                    <span>⚠️</span>
+                    <span>Assurez-vous que toutes les informations sont correctes avant de procéder au paiement</span>
+                </div>
+
+                <form id="inscriptionForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nom</label>
+                            <input type="text" id="nom" placeholder="Votre nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Prénom(s)</label>
+                            <input type="text" id="prenom" placeholder="Votre prénom" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Université/École</label>
+                            <select id="universite" required>
+                                <option value="">Sélectionnez votre établissement</option>
+                                <option value="ESAM">ESAM - École Supérieure d'Affaires et de Management</option>
+                                <option value="ISM">ISM - Institut Supérieur de Management</option>
+                                <option value="ISMP">ISMP - Institut Supérieur des Métiers du Pétrole</option>
+                                <option value="ESGIS">ESGIS - École Supérieure de Gestion</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Filière BTS</label>
+                            <select id="filiere" required>
+                                <option value="">Sélectionnez votre filière</option>
+                                <option value="Comptabilité">Comptabilité et Gestion</option>
+                                <option value="Commerce">Commerce International</option>
+                                <option value="Informatique">Informatique de Gestion</option>
+                                <option value="Gestion">Gestion des Entreprises</option>
+                                <option value="RH">Ressources Humaines</option>
+                                <option value="Marketing">Marketing et Communication</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Niveau</label>
+                            <select id="niveau" onchange="updateInscriptionPrice()" required>
+                                <option value="">Sélectionnez</option>
+                                <option value="BTS1">BTS 1ère année</option>
+                                <option value="BTS2">BTS 2ème année</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Type de Cours</label>
+                            <select id="typeCours" onchange="updateInscriptionPrice()" required>
+                                <option value="">Sélectionnez</option>
+                                <option value="jour">Cours du Jour</option>
+                                <option value="soir">Cours du Soir</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" id="telephone" placeholder="+228 XX XX XX XX" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="email" placeholder="votre.email@exemple.com" required>
+                    </div>
+
+                    <div class="payment-summary">
+                        <h3>💰 Récapitulatif du Paiement</h3>
+                        <div class="summary-row">
+                            <span>Frais d'inscription</span>
+                            <span id="inscriptionPrice">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total à payer</span>
+                            <span id="inscriptionTotal">-</span>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Choisissez votre méthode de paiement</h3>
+                    <div class="payment-methods">
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'tmoney')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</div>
+                            <div class="payment-method-name">T-Money</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'flooz')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💸</div>
+                            <div class="payment-method-name">Flooz</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'carte')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💳</div>
+                            <div class="payment-method-name">Carte Bancaire</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'virement')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏦</div>
+                            <div class="payment-method-name">Virement</div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-block" onclick="processInscription()">
+                        Procéder au Paiement →
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page Tranche -->
+        <div id="tranche" class="page">
+            <button class="btn back-btn" onclick="showPage('home')">← Retour</button>
+            
+            <div class="form-section">
+                <h2>💳 Paiement de Tranche</h2>
+
+                <div class="alert alert-warning">
+                    <span>⚠️</span>
+                    <span>Vérifiez votre numéro d'étudiant et la tranche à payer</span>
+                </div>
+
+                <form id="trancheForm">
+                    <div class="form-group">
+                        <label>Numéro d'Étudiant</label>
+                        <input type="text" id="numeroEtudiant" placeholder="Ex: BTS2024-001234" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Niveau</label>
+                            <select id="niveauTranche" onchange="updateTranchePrice()" required>
+                                <option value="">Sélectionnez</option>
+                                <option value="BTS1">BTS 1ère année</option>
+                                <option value="BTS2">BTS 2ème année</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Type de Cours</label>
+                            <select id="typeCoursTranche" onchange="updateTranchePrice()" required>
+                                <option value="">Sélectionnez</option>
+                                <option value="jour">Cours du Jour</option>
+                                <option value="soir">Cours du Soir</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tranche à Payer</label>
+                        <select id="tranchePaiement" onchange="updateTranchePrice()" required>
+                            <option value="">Sélectionnez la tranche</option>
+                            <option value="1">1ère Tranche</option>
+                            <option value="2">2ème Tranche</option>
+                            <option value="3">3ème Tranche</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Téléphone</label>
+                        <input type="tel" id="telephoneTranche" placeholder="+228 XX XX XX XX" required>
+                    </div>
+
+                    <div class="payment-summary">
+                        <h3>💰 Récapitulatif du Paiement</h3>
+                        <div class="summary-row">
+                            <span id="trancheLabel">Montant de la tranche</span>
+                            <span id="tranchePrice">-</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Total à payer</span>
+                            <span id="trancheTotal">-</span>
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 2rem 0 1rem; color: var(--primary);">Choisissez votre méthode de paiement</h3>
+                    <div class="payment-methods">
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'tmoney')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📱</div>
+                            <div class="payment-method-name">T-Money</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'flooz')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💸</div>
+                            <div class="payment-method-name">Flooz</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'carte')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💳</div>
+                            <div class="payment-method-name">Carte Bancaire</div>
+                        </div>
+                        <div class="payment-method" onclick="selectPaymentMethod(this, 'virement')">
+                            <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🏦</div>
+                            <div class="payment-method-name">Virement</div>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary btn-block" onclick="processTranche()">
+                        Procéder au Paiement →
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Page Bordereau -->
+        <div id="bordereau" class="page">
+            <div class="receipt">
+                <div class="receipt-header">
+                    <div class="receipt-logo">✅</div>
+                    <h2>Bordereau de Paiement</h2>
+                    <div class="receipt-number">N° <span id="receiptNumber"></span></div>
+                    <div class="success-badge">
+                        <span>✓</span>
+                        <span>Paiement Confirmé</span>
+                    </div>
+                </div>
+
+                <div class="receipt-info">
+                    <div class="info-row">
+                        <span class="info-label">Nom complet</span>
+                        <span class="info-value" id="receiptNom"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Établissement</span>
+                        <span class="info-value" id="receiptUniversite"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Niveau</span>
+                        <span class="info-value" id="receiptNiveau"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Type de cours</span>
+                        <span class="info-value" id="receiptTypeCours"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Type de paiement</span>
+                        <span class="info-value" id="receiptType"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Méthode</span>
+                        <span class="info-value" id="receiptMethode"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Date</span>
+                        <span class="info-value" id="receiptDate"></span>
+                    </div>
+                    <div class="info-row" style="background: rgba(26, 95, 63, 0.05); margin: 1rem -1rem; padding: 1rem 2rem; font-size: 1.2rem;">
+                        <span class="info-label" style="font-weight: 700;">Montant payé</span>
+                        <span class="info-value" style="color: var(--primary); font-weight: 700;" id="receiptMontant"></span>
+                    </div>
+                </div>
+
+                <div class="receipt-actions">
+                    <button class="btn btn-primary" onclick="downloadReceipt()">
+                        📥 Télécharger le PDF
+                    </button>
+                    <button class="btn btn-secondary" onclick="showPage('home')">
+                        🏠 Retour à l'accueil
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Historique -->
+        <div id="historique" class="page">
+            <button class="btn back-btn" onclick="showPage('home')">← Retour</button>
+            
+            <div class="form-section">
+                <h2>📊 Historique des Paiements</h2>
+                
+                <div style="text-align: center; padding: 4rem 2rem; color: #666;">
+                    <div style="font-size: 4rem; margin-bottom: 1rem;">📋</div>
+                    <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Aucun paiement pour le moment</h3>
+                    <p>Vos paiements apparaîtront ici après votre première transaction</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tarifs (en FCFA)
+        const tarifs = {
+            inscription: {
+                BTS1: { jour: 50000, soir: 45000 },
+                BTS2: { jour: 50000, soir: 45000 }
+            },
+            tranche: {
+                BTS1: { jour: 150000, soir: 120000 },
+                BTS2: { jour: 160000, soir: 130000 }
+            }
+        };
+
+        let selectedPaymentMethod = null;
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        function selectPaymentMethod(element, method) {
+            document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+            element.classList.add('selected');
+            selectedPaymentMethod = method;
+        }
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString('fr-FR') + ' FCFA';
+        }
+
+        function updateInscriptionPrice() {
+            const niveau = document.getElementById('niveau').value;
+            const typeCours = document.getElementById('typeCours').value;
+
+            if (niveau && typeCours) {
+                const prix = tarifs.inscription[niveau][typeCours];
+                document.getElementById('inscriptionPrice').textContent = formatCurrency(prix);
+                document.getElementById('inscriptionTotal').textContent = formatCurrency(prix);
+            }
+        }
+
+        function updateTranchePrice() {
+            const niveau = document.getElementById('niveauTranche').value;
+            const typeCours = document.getElementById('typeCoursTranche').value;
+            const tranche = document.getElementById('tranchePaiement').value;
+
+            if (niveau && typeCours && tranche) {
+                const prix = tarifs.tranche[niveau][typeCours];
+                document.getElementById('tranchePrice').textContent = formatCurrency(prix);
+                document.getElementById('trancheTotal').textContent = formatCurrency(prix);
+                document.getElementById('trancheLabel').textContent = `${tranche}${tranche === '1' ? 'ère' : 'ème'} Tranche`;
+            }
+        }
+
+        function processInscription() {
+            const form = document.getElementById('inscriptionForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            if (!selectedPaymentMethod) {
+                alert('Veuillez sélectionner une méthode de paiement');
+                return;
+            }
+
+            // Simuler le paiement
+            const nom = document.getElementById('nom').value;
+            const prenom = document.getElementById('prenom').value;
+            const universite = document.getElementById('universite').options[document.getElementById('universite').selectedIndex].text;
+            const niveau = document.getElementById('niveau').options[document.getElementById('niveau').selectedIndex].text;
+            const typeCours = document.getElementById('typeCours').options[document.getElementById('typeCours').selectedIndex].text;
+            const montant = document.getElementById('inscriptionTotal').textContent;
+
+            showReceipt(nom, prenom, universite, niveau, typeCours, "Frais d'inscription", montant, selectedPaymentMethod);
+        }
+
+        function processTranche() {
+            const form = document.getElementById('trancheForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            if (!selectedPaymentMethod) {
+                alert('Veuillez sélectionner une méthode de paiement');
+                return;
+            }
+
+            // Simuler le paiement
+            const numeroEtudiant = document.getElementById('numeroEtudiant').value;
+            const niveau = document.getElementById('niveauTranche').options[document.getElementById('niveauTranche').selectedIndex].text;
+            const typeCours = document.getElementById('typeCoursTranche').options[document.getElementById('typeCoursTranche').selectedIndex].text;
+            const tranche = document.getElementById('tranchePaiement').value;
+            const montant = document.getElementById('trancheTotal').textContent;
+            const trancheLabel = document.getElementById('trancheLabel').textContent;
+
+            showReceipt("Étudiant", numeroEtudiant, "Université", niveau, typeCours, trancheLabel, montant, selectedPaymentMethod);
+        }
+
+        function showReceipt(nom, prenom, universite, niveau, typeCours, type, montant, methode) {
+            // Générer un numéro de bordereau
+            const receiptNumber = 'BDR' + Date.now().toString().slice(-8);
+            const currentDate = new Date().toLocaleDateString('fr-FR', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // Mapper les méthodes de paiement
+            const methodesLabels = {
+                'tmoney': 'T-Money',
+                'flooz': 'Flooz',
+                'carte': 'Carte Bancaire',
+                'virement': 'Virement Bancaire'
+            };
+
+            document.getElementById('receiptNumber').textContent = receiptNumber;
+            document.getElementById('receiptNom').textContent = `${nom} ${prenom}`;
+            document.getElementById('receiptUniversite').textContent = universite;
+            document.getElementById('receiptNiveau').textContent = niveau;
+            document.getElementById('receiptTypeCours').textContent = typeCours;
+            document.getElementById('receiptType').textContent = type;
+            document.getElementById('receiptMethode').textContent = methodesLabels[methode];
+            document.getElementById('receiptDate').textContent = currentDate;
+            document.getElementById('receiptMontant').textContent = montant;
+
+            showPage('bordereau');
+        }
+
+        function downloadReceipt() {
+            alert('Le téléchargement du bordereau en PDF sera disponible dans la version complète de l\'application.\n\nPour l\'instant, vous pouvez imprimer cette page (Ctrl+P / Cmd+P).');
+        }
+
+        // Réinitialiser la sélection de paiement lors du changement de page
+        document.querySelectorAll('.page').forEach(page => {
+            page.addEventListener('click', () => {
+                if (!page.classList.contains('active')) {
+                    selectedPaymentMethod = null;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
